@@ -108,6 +108,39 @@ input:focus {
   font-size: 13px;
 }
 
+.app-nav {
+  display: flex;
+  gap: 8px;
+  padding: 0 clamp(16px, 4vw, 56px);
+  margin-top: -1px;
+  background: rgba(255, 255, 255, 0.7);
+  border-bottom: 1px solid #dfe6de;
+  backdrop-filter: blur(8px);
+}
+
+.nav-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 12px 18px;
+  border: 0;
+  border-bottom: 2px solid transparent;
+  background: transparent;
+  color: #63716d;
+  font-size: 14px;
+  font-weight: 700;
+  transition: all 0.15s ease;
+}
+
+.nav-btn:hover {
+  color: #2d6d63;
+}
+
+.nav-btn.active {
+  color: #2d6d63;
+  border-bottom-color: #2d6d63;
+}
+
 .app-main {
   padding: 24px clamp(16px, 4vw, 56px) 42px;
 }

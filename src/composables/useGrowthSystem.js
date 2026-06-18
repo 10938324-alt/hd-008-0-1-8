@@ -1,8 +1,15 @@
 import { computed, reactive, watch } from 'vue';
-import { achievements, dailyTasks } from '../data/catalog';
+import { achievements, dailyTasks, feedbackCategories, feedbackStatuses } from '../data/catalog';
 import { getDateKey, getWeekKey, getYesterdayKey } from '../domain/dateRules';
 import { applyGrowth, getLevelProgress, getRankScore } from '../domain/growthRules';
-import { createDailyTaskState, createInitialState, createProfile, loadState, saveState } from '../services/storageService';
+import {
+  createDailyTaskState,
+  createFeedback,
+  createInitialState,
+  createProfile,
+  loadState,
+  saveState,
+} from '../services/storageService';
 
 const SIGN_IN_BASE_EXP = 25;
 const SIGN_IN_STREAK_BONUS = 5;
@@ -57,6 +64,22 @@ export function useGrowthSystem() {
     achievements: achievements.length,
     todayClaimed: state.dailyTasks.filter((task) => task.claimed).length,
   }));
+
+  const allFeedbacks = computed(() =>
+    [...state.feedbacks].sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt)),
+  );
+  const myFeedbacks = computed(() =>
+    allFeedbacks.value.filter((fb) => fb.userId === state.currentUserId),
+  );
+  const pendingFeedbacks = computed(() =>
+    allFeedbacks.value.filter((fb) => fb.status === feedbackStatuses.pending.id),
+  );
+  const adoptedFeedbacks = computed(() =>
+    allFeedbacks.value.filter((fb) => fb.status === feedbackStatuses.adopted.id),
+  );
+  const repliedFeedbacks = computed(() =>
+    allFeedbacks.value.filter((fb) => fb.status === feedbackStatuses.replied.id),
+  );
 
   function updateProfile(payload) {
     if (!currentProfile.value) return;
@@ -127,9 +150,40 @@ export function useGrowthSystem() {
     });
   }
 
+  function submitFeedback({ categoryId, content }) {
+    if (!currentProfile.value || !content?.trim()) return null;
+    const feedback = createFeedback({
+      userId: currentProfile.value.id,
+      userName: currentProfile.value.nickname,
+      categoryId,
+      content: content.trim(),
+    });
+    state.feedbacks.unshift(feedback);
+    return feedback;
+  }
+
+  function updateFeedbackStatus(feedbackId, status) {
+    const feedback = state.feedbacks.find((fb) => fb.id === feedbackId);
+    if (!feedback) return;
+    feedback.status = status;
+    feedback.updatedAt = new Date().toISOString();
+  }
+
+  function replyFeedback(feedbackId, reply) {
+    const feedback = state.feedbacks.find((fb) => fb.id === feedbackId);
+    if (!feedback) return;
+    feedback.reply = reply?.trim() || '';
+    if (feedback.reply) {
+      feedback.status = feedbackStatuses.replied.id;
+    }
+    feedback.updatedAt = new Date().toISOString();
+  }
+
   return {
     state,
     achievements,
+    feedbackCategories,
+    feedbackStatuses,
     currentProfile,
     activeProfile,
     taskCards,
@@ -141,6 +195,11 @@ export function useGrowthSystem() {
     activeProgress,
     todaySignedIn,
     totals,
+    allFeedbacks,
+    myFeedbacks,
+    pendingFeedbacks,
+    adoptedFeedbacks,
+    repliedFeedbacks,
     signInReward: SIGN_IN_BASE_EXP,
     updateProfile,
     registerProfile,
@@ -149,6 +208,9 @@ export function useGrowthSystem() {
     claimTask,
     signIn,
     resetAll,
+    submitFeedback,
+    updateFeedbackStatus,
+    replyFeedback,
   };
 }
 

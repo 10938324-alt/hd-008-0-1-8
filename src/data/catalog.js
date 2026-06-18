@@ -1,6 +1,20 @@
 export const MAX_LEVEL = 50;
 export const LEVEL_STEP_EXP = 120;
 
+export const feedbackCategories = [
+  { id: 'feature', name: '功能建议', icon: '💡' },
+  { id: 'experience', name: '体验反馈', icon: '🎨' },
+  { id: 'bug', name: '问题报告', icon: '🐛' },
+  { id: 'activity', name: '活动建议', icon: '🎉' },
+  { id: 'other', name: '其他', icon: '📌' },
+];
+
+export const feedbackStatuses = {
+  pending: { id: 'pending', name: '待处理', color: '#e67e22' },
+  adopted: { id: 'adopted', name: '已采纳', color: '#27ae60' },
+  replied: { id: 'replied', name: '已回复', color: '#2980b9' },
+};
+
 export const dailyTasks = [
   {
     id: 'post_update',
